@@ -108,8 +108,6 @@ def _build_value(type_: Type, data: Any, config: Config) -> Any:
 
 def _build_value_for_union(union: Type, data: Any, config: Config) -> Any:
     types = extract_generic(union)
-    if is_optional(union) and len(types) == 2:
-        return _build_value(type_=types[0], data=data, config=config)
     union_matches = {}
     for inner_type in types:
         try:
@@ -121,17 +119,8 @@ def _build_value_for_union(union: Type, data: Any, config: Config) -> Any:
             except Exception:  # pylint: disable=broad-except
                 continue
             value = _build_value(type_=inner_type, data=data, config=config)
-            if is_instance(value, inner_type):
-                if config.strict_unions_match:
-                    union_matches[inner_type] = value
-                else:
-                    return value
         except DaciteError:
             pass
-    if config.strict_unions_match:
-        if len(union_matches) > 1:
-            raise StrictUnionMatchError(union_matches)
-        return union_matches.popitem()[1]
     if not config.check_types:
         return data
     raise UnionMatchError(field_type=union, value=data)
