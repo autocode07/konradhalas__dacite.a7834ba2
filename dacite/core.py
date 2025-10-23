@@ -113,13 +113,6 @@ def _build_value_for_union(union: Type, data: Any, config: Config) -> Any:
     union_matches = {}
     for inner_type in types:
         try:
-            # noinspection PyBroadException
-            try:
-                data = transform_value(
-                    type_hooks=config.type_hooks, cast=config.cast, target_type=inner_type, value=data
-                )
-            except Exception:  # pylint: disable=broad-except
-                continue
             value = _build_value(type_=inner_type, data=data, config=config)
             if is_instance(value, inner_type):
                 if config.strict_unions_match:
