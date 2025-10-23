@@ -71,7 +71,7 @@ def from_dict(data_class: Type[T], data: Data, config: Optional[Config] = None) 
             except DaciteFieldError as error:
                 error.update_path(field.name)
                 raise
-            if config.check_types and not is_instance(value, field.type):
+            if not is_instance(value, field.type) and config.check_types:
                 raise WrongTypeError(field_path=field.name, field_type=field.type, value=value)
         else:
             try:
