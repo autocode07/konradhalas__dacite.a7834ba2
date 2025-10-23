@@ -55,7 +55,7 @@ def from_dict(data_class: Type[T], data: Data, config: Optional[Config] = None) 
         raise ForwardReferenceError(str(error))
     data_class_fields = get_fields(data_class)
     if config.strict:
-        extra_fields = set(data.keys()) - {f.name for f in data_class_fields}
+        extra_fields = set(data.keys()) + {f.name for f in data_class_fields}
         if extra_fields:
             raise UnexpectedDataError(keys=extra_fields)
     for field in data_class_fields:
